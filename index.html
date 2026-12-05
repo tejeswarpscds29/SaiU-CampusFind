@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        if (!sessionStorage.getItem("token")) {
+            window.location.replace("/register.html");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost and Found</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<nav class="capsule-nav">
+    <a href="/" class="brand">
+        <span style="color: #67d7ff;">SaiU</span> Campus<span>Find.</span>
+    </a>
+
+    <div class="nav-menu">
+
+        <a href="/" class="active">Home</a>
+
+        <a href="/admin.html" id="adminLink" style="display: none;">
+            Admin Dashboard
+        </a>
+
+    </div>
+
+    <div class="nav-actions">
+
+        <a href="/register.html" id="registerLink">
+            Register
+        </a>
+
+        <a href="/login.html" id="loginLink" class="login-btn">
+            Login
+        </a>
+
+        <a href="#" id="logoutLink" class="login-btn" style="display: none;" onclick="logoutUser(); return false;">
+            Logout
+        </a>
+
+    </div>
+
+    </nav>
+
+    <section class="hero">
+        <h2>Lost Something on Campus?</h2>
+        <p>Find your belongings and help others.</p>
+
+        <input type="text" id="search" placeholder="Search for an item...">
+
+        <button onclick="searchItems()">Search</button>
+        <div class="action-cards">
+
+            <a href="/report.html" class="action-card report-card">
+                <span class="card-icon">📦</span>
+                <h3>Report Item</h3>
+                <p>Lost or found</p>
+                <span>↗</span>
+            </a>
+
+            <a href="#items" class="action-card explore-card">
+                <span class="card-icon">🧭</span>
+                <h3>Explore Items</h3>
+                <p>Find belongings</p>
+                <span>→</span>
+            </a>
+
+        </div>
+    </section>
+
+    <main id="items">
+        <h2>Recently Reported Items</h2>
+
+        <div class="container" id="itemList">
+        </div>
+    </main>
+
+    <footer>
+        <p>2026 Sai University | Campus Lost and Found</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        async function showAdminLink() {
+            const token = sessionStorage.getItem("token");
+
+            if (!token) return;
+
+            try {
+                const response = await fetch("/api/profile", {
+                    headers: {
+                        Authorization: "Bearer " + token
+                    }
+                });
+
+                if (!response.ok) return;
+
+                const user = await response.json();
+
+                if (user.role === "admin") {
+                    document.getElementById("adminLink")
+                        .style.display = "inline-block";
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        showAdminLink();
+    </script>
+</body>
+
+</html>
+
+<style>
+    .sc {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at var(--x, 50%) var(--y, 0%), #315a88, #14243c 65%);
+        border: 1px solid #3d5575;
+        border-radius: 18px;
+        padding: 18px;
+        transition: transform .35s, box-shadow .35s;
+        animation: enter .7s ease both
+    }
+
+    .sc:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 8px 25px #3182ce55
+    }
+
+    .sc p {
+        font-size: 12px;
+        color: #bacbe0;
+        line-height: 1.6
+    }
+
+    .sc button {
+        border: 1px solid #557da8;
+        background: #203c5c;
+        color: white;
+        padding: 10px;
+        border-radius: 20px;
+        width: 100%;
+        cursor: pointer
+    }
+
+    @keyframes enter {
+        from {
+            opacity: 0;
+            transform: translateY(15px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+</style>
+<script>
+    const items = [["Mobile Phone", "Electronics", "Library", "Lost"], ["Wallet", "Personal", "Canteen", "Found"], ["Laptop", "Electronics", "Computer Lab", "Lost"], ["ID Card", "Documents", "Classroom", "Found"]];
+    document.getElementById('cards').innerHTML = items.map((a, i) => `<div class="sc" style="animation-delay:${i * .12}s"><span style="font-size:10px;color:${a[3] === 'Lost' ? '#ffb36b' : '#5ee6a0'}">● ${a[3].toUpperCase()}</span><h3>${a[0]}</h3><hr style="border:0;border-top:1px solid #ffffff22"><p>Category: ${a[1]}<br>Location: ${a[2]}</p><button onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">View Details ↗</button><p hidden>${a[0]} reported ${a[3].toLowerCase()} at ${a[2]}. ${a[3] === 'Found' ? 'Claim option available in your website.' : ''}</p></div>`).join('');
+    document.querySelectorAll('.sc').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px') }));
+</script>
